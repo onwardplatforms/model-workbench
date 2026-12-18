@@ -1,0 +1,36 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit and end-to-end tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: Package builds and installs
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+          workbench --version
+          workbench doctor || true
+      - name: Example data is reproducible
+        run: |
+          python scripts/generate_examples.py "$RUNNER_TEMP/examples"
+          cmp workbench/examples/order-extraction.train.jsonl "$RUNNER_TEMP/examples/order-extraction.train.jsonl"
+          cmp workbench/examples/order-extraction.suite.jsonl "$RUNNER_TEMP/examples/order-extraction.suite.jsonl"

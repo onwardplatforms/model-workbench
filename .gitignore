@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+# Local data, never committed
+.model-workbench/
+runs/
+artifacts/
+output/
+*.safetensors
+*.bin
+*.pt
+*.gguf

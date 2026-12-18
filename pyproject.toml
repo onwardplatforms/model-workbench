@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model-workbench"
+version = "0.1.0"
+description = "Pull a model from Hugging Face, bring your own data and recipe, train, evaluate, and deploy locally or on RunPod."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+authors = [{ name = "Onward Platforms" }]
+keywords = ["fine-tuning", "lora", "huggingface", "runpod", "mlops", "evaluation"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# The control plane, worker, runner agent and web UI use only the standard library.
+dependencies = []
+
+[project.optional-dependencies]
+# Needed only on the machine that actually trains, evaluates or serves a model.
+train = [
+  "torch>=2.4",
+  "transformers>=4.45",
+  "peft>=0.13",
+  "safetensors>=0.4",
+  "huggingface_hub>=0.25",
+]
+
+[project.scripts]
+workbench = "workbench.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/onwardplatforms/infracodebase-model-tuning-factory"
+
+[tool.setuptools.packages.find]
+include = ["workbench*"]
+
+[tool.setuptools.package-data]
+workbench = ["web/*", "examples/*"]
