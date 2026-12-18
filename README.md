@@ -1,5 +1,7 @@
 # Model Workbench
 
+**by [Infracodebase](https://infracodebase.com)**
+
 Fine-tune an open model on your own data, check that it actually got better, and put it
 somewhere you can use it, from one small app that runs on your computer.
 
@@ -22,8 +24,8 @@ training actually happens.
 ## Quick start
 
 ```bash
-git clone https://github.com/onwardplatforms/infracodebase-model-tuning-factory
-cd infracodebase-model-tuning-factory
+git clone https://github.com/onwardplatforms/model-workbench
+cd model-workbench
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e '.[train]'        # or: pip install -e .  (no local training)
 
@@ -104,6 +106,15 @@ This is an early release. Read this before relying on it:
 - Cost shown during a run is an estimate from the quoted hourly rate. Your RunPod bill
   is the source of truth.
 - Large full fine-tunes upload only the final model, not every checkpoint.
+
+## Built by Infracodebase
+
+Model Workbench is built and maintained by [Infracodebase](https://infracodebase.com).
+We use it to train our frontier decision models: infrastructure code in, security
+verdicts out. [Learn more at infracodebase.com](https://infracodebase.com).
+
+The workbench is general purpose. It contains none of our models, data or recipes, and
+it works the same for any text model and task you bring.
 
 ## License
 

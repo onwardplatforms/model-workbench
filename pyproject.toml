@@ -34,7 +34,8 @@ train = [
 workbench = "workbench.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/onwardplatforms/infracodebase-model-tuning-factory"
+Homepage = "https://github.com/onwardplatforms/model-workbench"
+Infracodebase = "https://infracodebase.com"
 
 [tool.setuptools.packages.find]
 include = ["workbench*"]
