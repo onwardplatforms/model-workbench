@@ -178,7 +178,17 @@ def follow(wb: Workbench, run_id: str, worker: bool) -> int:
             payload = event["payload"]
             if event["type"] == "metric" and payload["step"] % 5 == 0:
                 print(f"  step {payload['step']}: " + ", ".join(f"{k}={v:.4g}" for k, v in payload["values"].items() if isinstance(v, (int, float))))
-            elif event["type"] in ("checkpoint", "evaluation", "selection", "completed", "failed", "cancelled"):
+            elif event["type"] == "evaluation":
+                metrics = payload.get("metrics") or {}
+                score = metrics.get("score")
+                print(f"  evaluation {payload.get('target', '')}: " + (f"score {score:.1%}" if isinstance(score, (int, float)) else "no score")
+                      + (f", fully correct {metrics['fully_correct']:.1%}" if isinstance(metrics.get("fully_correct"), (int, float)) else "")
+                      + (f" on {metrics['items']} items" if metrics.get("items") else ""))
+            elif event["type"] == "checkpoint":
+                print(f"  checkpoint at step {payload.get('step')}" + (f", held-out loss {payload['eval_loss']:.4g}" if isinstance(payload.get("eval_loss"), (int, float)) else ""))
+            elif event["type"] == "selection":
+                print(f"  selected checkpoint {payload.get('best_step')} ({payload.get('metric')} {payload.get('value'):.4g})")
+            elif event["type"] in ("completed", "failed", "cancelled"):
                 print(f"  {event['type']}: {json.dumps(payload)[:300]}")
             elif event["type"] == "log" and payload.get("level") in ("warning", "error"):
                 print(f"  {payload['message']}")
@@ -328,8 +338,22 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from workbench.datasets import DatasetError
+    from workbench.hf import HubError
+    from workbench.providers.base import ProviderError
+
     args = build_parser().parse_args(argv)
-    return int(args.func(args) or 0)
+    try:
+        return int(args.func(args) or 0)
+    except (ValidationError, DatasetError, HubError, ProviderError, FileNotFoundError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        for issue in getattr(error, "issues", []) or []:
+            print(f"  - {issue.get('field', '')}: {issue.get('message', '')}", file=sys.stderr)
+        for line in getattr(error, "errors", []) or []:
+            print(f"  - {line}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        return 130
 
 
 if __name__ == "__main__":

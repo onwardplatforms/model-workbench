@@ -80,9 +80,25 @@ def detect_format(records: list[dict[str, Any]]) -> str:
         return "instruction/v1"
     if all("text" in row for row in sample):
         return "text/v1"
-    keys = sorted(sample[0].keys())
+    def kind(row: dict[str, Any]) -> str:
+        if "messages" in row:
+            return "chat ('messages')"
+        if ("prompt" in row and "completion" in row) or ("instruction" in row and "output" in row):
+            return "prompt and completion"
+        if "text" in row:
+            return "text"
+        return "unknown"
+
+    kinds = [kind(row) for row in sample]
+    if "unknown" not in kinds and len(set(kinds)) > 1:
+        first = kinds[0]
+        position = next(i for i, k in enumerate(kinds) if k != first) + 1
+        raise DatasetError(f"Records mix formats: record 1 is {first}, but record {position} is {kinds[position - 1]}. "
+                           "Use one format for the whole file.")
+    unknown = kinds.index("unknown") if "unknown" in kinds else 0
+    keys = sorted(sample[unknown].keys())
     raise DatasetError(
-        "Could not tell which format this is. Use 'messages', 'prompt'+'completion', or 'text' fields "
+        f"Could not tell the format of record {unknown + 1}. Use 'messages', 'prompt'+'completion', or 'text' fields "
         f"(found: {', '.join(keys) or 'none'})."
     )
 

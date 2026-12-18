@@ -23,10 +23,14 @@ training actually happens.
 
 ## Quick start
 
+You need **Python 3.10 or newer**. Check with `python3 --version`. macOS ships 3.9, so
+install a newer one first (`brew install python@3.12`, or
+[python.org](https://www.python.org/downloads/)) and use `python3.12` below.
+
 ```bash
 git clone https://github.com/onwardplatforms/model-workbench
 cd model-workbench
-python3 -m venv .venv && source .venv/bin/activate
+python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e '.[train]'        # or: pip install -e .  (no local training)
 
 workbench doctor                 # checks Python, GPU, disk and optional settings
@@ -67,6 +71,9 @@ public actions still need an explicit `LAUNCH` or `PUBLISH` confirmation. See
 [docs/mcp.md](docs/mcp.md).
 
 ## Command line
+
+Each command prints the record it created, including its `id`. Recipes
+can also be referred to by name.
 
 ```bash
 workbench model add Qwen/Qwen2.5-0.5B-Instruct

@@ -17,6 +17,14 @@ class DatasetTests(unittest.TestCase):
     def tearDown(self):
         self.home.cleanup()
 
+    def test_mixed_formats_are_reported_clearly(self):
+        from workbench.datasets import DatasetError, detect_format
+
+        with self.assertRaises(DatasetError) as caught:
+            detect_format([{"messages": []}, {"messages": []}, {"prompt": "x", "completion": "y"}])
+        self.assertIn("record 3", str(caught.exception))
+        self.assertIn("mix", str(caught.exception))
+
     def test_detects_formats(self):
         self.assertEqual(detect_format([{"messages": []}]), "chat/v1")
         self.assertEqual(detect_format([{"prompt": "a", "completion": "b"}]), "instruction/v1")
